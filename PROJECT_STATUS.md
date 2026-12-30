@@ -22,7 +22,8 @@ Desenvolver uma plataforma multi-pizzaria para que várias pizzarias independent
 - PostgreSQL
 - Prisma
 - Auth.js
-- Polling inicialmente para atualização dos pedidos.
+- Polling inicialmente para atualização dos pedidos
+- `proxy.ts` (convenção oficial do Next.js 16, substitui `middleware.ts`)
 
 ### Tipos de usuários
 - Cliente: consultar cardápios, realizar pedidos e acompanhar pedidos.
@@ -55,7 +56,7 @@ Os pedidos deverão preservar os nomes, opções e preços dos produtos no momen
 - Pedidos como convidado ou com conta.
 - Entrega ou retirada.
 - Dinheiro, Pix combinado com a pizzaria ou pagamento na retirada.
-- Acompanhamento do pedido.
+- Acompanhamento do pedido (protegido por token aleatório).
 
 #### Painel da pizzaria
 - Login e permissões.
@@ -83,8 +84,52 @@ Os pedidos deverão preservar os nomes, opções e preços dos produtos no momen
 
 Cancelamento será tratado separadamente, com motivo registrado.
 
+## Estrutura de pastas e rotas aprovada
+
+### Organização principal
+- `src/app/(public)/` → Área pública dos clientes (usa slug da pizzaria)
+- `src/app/(auth)/` → Login e registro
+- `src/app/(dashboard)/dashboard/[pizzeriaId]/` → Painel da pizzaria
+- `src/features/` → Lógica de negócio separada por módulo (orders, menu, auth, pizzeria etc.)
+- `src/components/` → Componentes de UI (ui/, public/, dashboard/, shared/)
+- `src/lib/` → Utilitários, Prisma, Auth.js, permissões e helpers de contexto
+- `src/types/` → Tipos TypeScript compartilhados
+- `proxy.ts` → Proteção de rotas (convenção oficial do Next.js 16)
+
+### Rotas principais
+**Públicas:**
+- `/` → Página inicial (futura descoberta)
+- `/[slug]` → Página da pizzaria + cardápio
+- `/[slug]/carrinho`
+- `/[slug]/checkout`
+- `/[slug]/pedido/[orderToken]` → Acompanhamento (protegido por token aleatório)
+
+**Autenticação:**
+- `/login`
+- `/register`
+
+**Privadas (dashboard):**
+- `/dashboard/[pizzeriaId]` → Dashboard de pedidos
+- `/dashboard/[pizzeriaId]/pedidos`
+- `/dashboard/[pizzeriaId]/cardapio`
+- `/dashboard/[pizzeriaId]/horarios`
+- `/dashboard/[pizzeriaId]/equipe`
+- `/dashboard/[pizzeriaId]/configuracoes`
+
+### Regras de segurança e isolamento
+- Verificações de autenticação e autorização sempre no servidor (Server Actions, Route Handlers e operações Prisma).
+- Todas as queries devem filtrar por `pizzeriaId`.
+- Uso de Membership + Role para permissões.
+- Token aleatório seguro para o acompanhamento público de pedidos.
+- `proxy.ts` apenas para proteção grossa de rotas (ex: redirecionar não autenticados do dashboard).
+
+### Implementação gradual
+- Não criar pastas e arquivos vazios antecipadamente.
+- Criar a estrutura conforme a necessidade de cada etapa.
+- Apresentar mudanças estruturais antes de executá-las.
+
 ## Ordem de implementação aprovada
-1. Planejar estrutura de pastas, módulos e rotas.
+1. Planejar estrutura de pastas, módulos e rotas. ✅
 2. Configurar PostgreSQL e Prisma.
 3. Criar usuários, pizzarias e vínculos.
 4. Implementar isolamento multi-pizzaria e permissões.
@@ -102,6 +147,7 @@ Cancelamento será tratado separadamente, com motivo registrado.
 - [x] Stack inicial identificada.
 - [x] Arquitetura multi-pizzaria definida.
 - [x] Escopo inicial do MVP planejado.
+- [x] Estrutura de pastas, módulos e rotas aprovada.
 - [ ] Estrutura de pastas implementada.
 - [ ] Banco de dados configurado.
 - [ ] Autenticação implementada.
@@ -117,9 +163,10 @@ Cancelamento será tratado separadamente, com motivo registrado.
 - Não considerar uma etapa concluída sem verificar seu funcionamento.
 - Atualizar este arquivo após mudanças relevantes.
 - Apresentar mudanças estruturais antes de executá-las.
+- Implementar de forma gradual (sem criar pastas vazias antecipadamente).
 
 ## Próxima etapa
-Analisar a estrutura existente e definir a organização de pastas, módulos e rotas. Apresentar o plano de mudanças antes de alterar arquivos.
+Implementar a estrutura inicial de pastas e rotas (de forma gradual) após revisão final deste documento.
 
 ## Última atualização
 29/12/2026
